@@ -7,6 +7,7 @@ from tests.test_removal_add import test_removal_add
 from tests.test_encoding import test_encoding
 from tests.test_encoding_2_2 import test_encoding_2_2
 from tests.test_encoding_2_4 import test_encoding_2_4
+from tests.test_general_encoding import test_general_encoding
 
 def main() -> int:
 
@@ -16,8 +17,9 @@ def main() -> int:
     #test_removal()
     #test_removal_add()
     #test_encoding()
-    #test_encoding_2_2()
+    test_encoding_2_2()
     test_encoding_2_4()
+    #test_general_encoding()
 
     #import qiskit
     #import qiskit_aer

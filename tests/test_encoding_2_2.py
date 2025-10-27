@@ -35,40 +35,40 @@ def test_encoding_2_2() -> None:
     #print(f"Purity of the Bell state of entangled B, E qubits: {purity_be:.4f}\n")
 
     # Trace out qubits except A and F
-    dm_fin_af = trace_out(16, sv_8, [0,5])
+    #dm_fin_af = trace_out(16, sv_8, [0,5])
 
     # Trace out qubits except B and E
-    dm_fin_be = trace_out(16, sv_8, [1,4])
+    #dm_fin_be = trace_out(16, sv_8, [1,4])
 
     # Plotting final density matrix (all qubits traced out except A, F)
-    dm_fin_af.draw("city")
-    plt.suptitle("After applying the Encoding circuit this happens to A and F qubits (proof by checking density matrix)", fontsize=16)
-    plt.show()
+    #dm_fin_af.draw("city")
+    #plt.suptitle("After applying the Encoding circuit this happens to A and F qubits (proof by checking density matrix)", fontsize=16)
+    #plt.show()
 
     # Plotting final density matrix (all qubits traced out except B, E)
-    dm_fin_be.draw("city")
-    plt.suptitle("After applying the Encoding circuit this happens to B and E qubits (proof by checking density matrix)", fontsize=16)
-    plt.show()
+    #dm_fin_be.draw("city")
+    #plt.suptitle("After applying the Encoding circuit this happens to B and E qubits (proof by checking density matrix)", fontsize=16)
+    #plt.show()
 
     # Building circuit for 2 qubit EPR pair Bell measurement (checking A, F qubits)
-    probabilities_af, state_af, purity_af = bell_measurement_dm(dm_fin_af)
+    #probabilities_af, state_af, purity_af = bell_measurement_dm(dm_fin_af)
 
     # Plotting final result to A and F qubits (using Bell measurement)
-    plot_histogram(probabilities_af)
-    plt.title("After applying the Encoding circuit this happens to A and F qubits (proof by doing Bell measurement)", fontsize=16)
-    plt.show()
-    print(f"Most likely Bell state for entangled A, F qubits: {state_af}\n")
-    print(f"Purity of the Bell state of entangled A, F qubits: {purity_af:.4f}\n")
+    #plot_histogram(probabilities_af)
+    #plt.title("After applying the Encoding circuit this happens to A and F qubits (proof by doing Bell measurement)", fontsize=16)
+    #plt.show()
+    #print(f"Most likely Bell state for entangled A, F qubits: {state_af}\n")
+    #print(f"Purity of the Bell state of entangled A, F qubits: {purity_af:.4f}\n")
 
     # Building circuit for 2 qubit EPR pair Bell measurement (checking B, E qubits)
-    probabilities_be, state_be, purity_be = bell_measurement_dm(dm_fin_be)
+    #probabilities_be, state_be, purity_be = bell_measurement_dm(dm_fin_be)
 
     # Plotting final result to B and E qubits (using Bell measurement)
-    plot_histogram(probabilities_be)
-    plt.title("After applying the Encoding circuit this happens to B and E qubits (proof by doing Bell measurement)", fontsize=16)
-    plt.show()
-    print(f"Most likely Bell state for entangled B, E qubits: {state_be}\n")
-    print(f"Purity of the Bell state of entangled B, E qubits: {purity_be:.4f}\n")
+    #plot_histogram(probabilities_be)
+    #plt.title("After applying the Encoding circuit this happens to B and E qubits (proof by doing Bell measurement)", fontsize=16)
+    #plt.show()
+    #print(f"Most likely Bell state for entangled B, E qubits: {state_be}\n")
+    #print(f"Purity of the Bell state of entangled B, E qubits: {purity_be:.4f}\n")
     
     # Debugging entanglement on the whole circuit
     #trace_debugger(sv_8, [0,5], 16)
