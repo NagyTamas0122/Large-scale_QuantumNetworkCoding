@@ -1,5 +1,5 @@
 from codes.encoding import encoding
-from codes.helper import trace_out, bell_measurement, trace_debugger, list_qubit_registers
+from codes.helper import trace_out, bell_measurement_dm, trace_debugger, list_qubit_registers
 from matplotlib import pyplot as plt
 from qiskit import transpile
 from qiskit_aer import AerSimulator
@@ -39,7 +39,7 @@ def test_encoding() -> None:
     plt.show()
 
     # Building circuit for 2 qubit EPR pair Bell measurement (checking A, F qubits)
-    probabilities_af, state_af, purity_af = bell_measurement(dm_fin_af)
+    probabilities_af, state_af, purity_af = bell_measurement_dm(dm_fin_af)
 
     # Plotting final result to A and F qubits (using Bell measurement)
     plot_histogram(probabilities_af)
@@ -49,7 +49,7 @@ def test_encoding() -> None:
     print(f"Purity of the Bell state of entangled A, F qubits: {purity_af:.4f}\n")
 
     # Building circuit for 2 qubit EPR pair Bell measurement (checking B, E qubits)
-    probabilities_be, state_be, purity_be = bell_measurement(dm_fin_be)
+    probabilities_be, state_be, purity_be = bell_measurement_dm(dm_fin_be)
 
     # Plotting final result to B and E qubits (using Bell measurement)
     plot_histogram(probabilities_be)

@@ -13,8 +13,8 @@ def trace_out(total_qubits: int, sv: Statevector, keep_qubit_list: List[int]) ->
     
     return dm
 
-# Creating Quantum circuit for 2 qubit EPR pair Bell measurement (measurement done on statevector)
-def bell_measurement(dm: DensityMatrix) -> Tuple[Dict, str, str]:
+# Creating Quantum circuit for 2 qubit EPR pair Bell measurement (measurement done on density matrix)
+def bell_measurement_dm(dm: DensityMatrix) -> Tuple[Dict, str, str]:
     
     qc_bell = QuantumCircuit(2)
     qc_bell.cx(0,1)
@@ -36,7 +36,7 @@ def bell_measurement(dm: DensityMatrix) -> Tuple[Dict, str, str]:
     return probabilities, bell_state, purity
 
 # Doing Bell measurement (measurement done on stabilizer)
-def bell_measurement_2(qc: QuantumCircuit, qr1: int, qr2: int) -> Tuple[Dict, str, str]:
+def bell_measurement_stab(qc: QuantumCircuit, qr1: int, qr2: int) -> Tuple[Dict, str, str]:
     qc2 = qc.copy()
     cr = ClassicalRegister(2, "c")
     qc2.add_register(cr)
