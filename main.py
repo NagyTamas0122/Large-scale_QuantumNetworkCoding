@@ -16,8 +16,8 @@ def main() -> int:
     #test_removal()
     #test_removal_add()
     #test_encoding()
-    test_encoding_2_2()
-    #test_encoding_2_4()
+    #test_encoding_2_2()
+    test_encoding_2_4()
 
     #import qiskit
     #import qiskit_aer

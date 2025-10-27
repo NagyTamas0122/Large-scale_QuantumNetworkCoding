@@ -53,6 +53,14 @@ def encoding_2_4() -> QuantumCircuit:
     qc.h(10)
     qc.h(12)
     qc.h(14)
+    qc.h(16)
+    qc.h(18)
+    qc.h(20)
+    qc.h(22)
+    qc.h(24)
+    qc.h(26)
+    qc.h(28)
+    qc.h(30)
     qc.cx(0,1)
     qc.cx(2,3)
     qc.cx(4,5)
@@ -61,52 +69,64 @@ def encoding_2_4() -> QuantumCircuit:
     qc.cx(10,11)
     qc.cx(12,13)
     qc.cx(14,15)
-    #qc.save_statevector(label="input")
+    qc.cx(16,17)
+    qc.cx(18,19)
+    qc.cx(20,21)
+    qc.cx(22,23)
+    qc.cx(24,25)
+    qc.cx(26,27)
+    qc.cx(28,29)
+    qc.cx(30,31)
     qc.barrier(label="input")
 
     # Step 1
-    qc.append(con(), [0,2,3])
-    qc.append(con(), [4,6,7])
-    #qc.save_statevector(label="step 1")
+    qc.append(con(), [0,4,5])
+    qc.append(con(), [2,6,7])
+    qc.append(con(), [8,12,13])
+    qc.append(con(), [10,14,15])
     qc.barrier(label="step 1")
 
     # Step 2
-    qc.append(con(), [9,10,11])
-    qc.append(rem(), [9,8])
-    #qc.save_statevector(label="step 2")
+    qc.append(con(), [17,18,19])
+    qc.append(rem(), [17,16])
+    qc.append(con(), [21,22,23])
+    qc.append(rem(), [21,20])
     qc.barrier(label="step 2")
 
     # Step 3
-    qc.append(add(), [3,7,8,11])
-    #qc.save_statevector(label="step 3")
+    qc.append(add(), [5,13,16,19])
+    qc.append(add(), [7,15,20,23])
     qc.barrier(label="step 3")
 
     # Step 4
-    qc.append(fanout(), [11,12,13,14,15])
-    #qc.save_statevector(label="step 4")
+    qc.append(fanout(), [19,24,25,28,29])
+    qc.append(fanout(), [23,26,27,30,31])
     qc.barrier(label="step 4")
 
     # Step 5
-    qc.cx(13,1)
-    qc.cx(15,5)
-    #qc.save_statevector(label="step 5")
+    qc.cx(29,9)
+    qc.cx(31,11)
+    qc.cx(25,1)
+    qc.cx(27,3)
     qc.barrier(label="step 5")
 
     # Step 6
-    qc.append(rem(), [13,11])
-    qc.append(rem(), [15,11])
-    #qc.save_statevector(label="step 6")
+    qc.append(rem(), [29,19])
+    qc.append(rem(), [31,23])
+    qc.append(rem(), [25,19])
+    qc.append(rem(), [27,23])
     qc.barrier(label="step 6")
 
     # Step 7
-    qc.append(remadd(), [3,7,11])
-    #qc.save_statevector(label="step 7")
+    qc.append(remadd(), [5,13,19])
+    qc.append(remadd(), [7,15,23])
     qc.barrier(label="step 7")
 
     # Step 8
-    qc.append(rem(), [3,0])
-    qc.append(rem(), [7,4])
-    #qc.save_statevector(label="step 8")
+    qc.append(rem(), [5,0])
+    qc.append(rem(), [7,2])
+    qc.append(rem(), [13,8])
+    qc.append(rem(), [15,10])
     qc.save_stabilizer("step 8")
 
     return qc
