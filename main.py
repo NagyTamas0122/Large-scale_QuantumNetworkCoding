@@ -6,6 +6,7 @@ from tests.test_removal import test_removal
 from tests.test_removal_add import test_removal_add
 from tests.test_encoding import test_encoding
 from tests.test_encoding_2_2 import test_encoding_2_2
+from tests.test_encoding_2_4 import test_encoding_2_4
 
 def main() -> int:
 
@@ -16,6 +17,13 @@ def main() -> int:
     #test_removal_add()
     #test_encoding()
     test_encoding_2_2()
+    #test_encoding_2_4()
+
+    #import qiskit
+    #import qiskit_aer
+
+    #print("Qiskit version:", qiskit.__version__)
+    #print("Qiskit Aer version:", qiskit_aer.__version__)
 
     return 0
 

@@ -90,6 +90,7 @@ def encoding_2_2() -> QuantumCircuit:
     # Step 8
     qc.append(rem(), [3,0])
     qc.append(rem(), [7,4])
-    qc.save_statevector(label="step 8")
+    #qc.save_statevector(label="step 8")
+    qc.save_stabilizer("step 8")
 
     return qc

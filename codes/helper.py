@@ -1,4 +1,5 @@
-from qiskit import QuantumCircuit
+from qiskit import QuantumCircuit, ClassicalRegister, transpile
+from qiskit_aer import AerSimulator
 from qiskit.quantum_info import Statevector, DensityMatrix, partial_trace
 from typing import Tuple, List, Dict
 import numpy as np
@@ -12,7 +13,7 @@ def trace_out(total_qubits: int, sv: Statevector, keep_qubit_list: List[int]) ->
     
     return dm
 
-# Creating Quantum circuit for 2 qubit EPR pair Bell measurement
+# Creating Quantum circuit for 2 qubit EPR pair Bell measurement (measurement done on statevector)
 def bell_measurement(dm: DensityMatrix) -> Tuple[Dict, str, str]:
     
     qc_bell = QuantumCircuit(2)
@@ -33,6 +34,35 @@ def bell_measurement(dm: DensityMatrix) -> Tuple[Dict, str, str]:
     purity = np.real(np.trace(dm.data @ dm.data))
     
     return probabilities, bell_state, purity
+
+# Doing Bell measurement (measurement done on stabilizer)
+def bell_measurement_2(qc: QuantumCircuit, qr1: int, qr2: int) -> Tuple[Dict, str, str]:
+    qc2 = qc.copy()
+    cr = ClassicalRegister(2, "c")
+    qc2.add_register(cr)
+
+    qc2.cx(qr1, qr2)
+    qc2.h(qr1)
+    qc2.measure([qr1, qr2], cr)
+
+    tqc2 = transpile(qc2, AerSimulator(method='stabilizer'))
+    result = AerSimulator(method='stabilizer').run(tqc2, shots=1000).result()
+    counts = result.get_counts()
+    
+    states = ['00', '01', '10', '11']
+    probs = {i: counts.get(i, 0) / 1000 for i in states}
+    bell_map = {
+        '00': r'|Φ⁺⟩ = (|00⟩ + |11⟩) / √2',
+        '01': r'|Ψ⁺⟩ = (|01⟩ + |10⟩) / √2',
+        '10': r'|Φ⁻⟩ = (|00⟩ - |11⟩) / √2',
+        '11': r'|Ψ⁻⟩ = (|01⟩ - |10⟩) / √2',
+    }
+    likely_state = max(probs, key=probs.get)
+    bell_state = bell_map[likely_state]
+    
+    purity = sum(p * p for p in probs.values())
+    
+    return probs, bell_state, purity
 
 # Helper function to debug entanglement on a whole circuit
 def trace_debugger(global_state: Statevector | DensityMatrix, target_qubits: List[int], total_qubits: int) -> None:
