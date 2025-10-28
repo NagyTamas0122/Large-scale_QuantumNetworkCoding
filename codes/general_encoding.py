@@ -33,47 +33,171 @@ def step_input(qc: QuantumCircuit, all_qubit_num: int) -> QuantumCircuit:
         qcc.h(i)
     for i in range(0, all_qubit_num - 1, 2):
         qcc.cx(i, i + 1)
+    qcc.barrier(label="input")
     return qcc
 
-def step_1(qc: QuantumCircuit, all_qubit_num: int, M: int) -> QuantumCircuit:
+def step_1(qc: QuantumCircuit, M: int) -> QuantumCircuit:
     qcc = qc.copy()
-    resource = 2 * (M / 2) # there are 2 letters (a, b) before c
-    target = resource + 1
-    shift_ae = 4 * (M / 2) # there are 4 letters (a, b, c, d) before e
-    for a in range(0, M / 2, M / 2):
-        qcc.append(con(), [a, a + resource, a + target])
-    for e in range(0 + shift_ae, M / 2, 2):
-        qcc.append(con(), [e, e + resource, e + target])
+    a = 0 # letter variable means the first occurence of that letter
+    shift_ac = 2 * (M / 2) # a, b (c is odd)
+    c = a + shift_ac
+    shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
+    d = a + shift_ad
+    for x in range((int)(M / 2)):
+        qcc.append(con(), [a, (int)(c), (int)(d)])
+        a += 2
+        c += 2
+        d += 2
+    a = 0
+    shift_ae = 4 * (M / 2) # a, b, c, d (e is odd)
+    e = a + shift_ae
+    shift_ag = 6 * (M / 2) # a, b, c, d, e, f (g is odd)
+    g = a + shift_ag
+    shift_ah = 6 * (M / 2) + 1 # a, b, c, d, e, f, g1 (h is even)
+    h = a + shift_ah
+    for x in range((int)(M / 2)):
+        qcc.append(con(), [(int)(e), (int)(g), (int)(h)])
+        e += 2
+        g += 2
+        h += 2
+    qcc.barrier(label="step_1")
     return qcc
 
-def step_2(qc: QuantumCircuit, all_qubit_num: int, N: int) -> QuantumCircuit:
+def step_2(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc = qc.copy()
-    qcc.append(con(), [17,18,19])
-    qcc.append(rem(), [17,16])
+    a = 0 # letter variable means the first occurence of that letter
+    shift_ai = 8 * (M / 2) # a, b, c, d, e, f, g, h (i is odd)
+    i = a + shift_ai
+    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    j = a + shift_aj
+    for x in range((int)(N)):
+        qcc.append(con(), [(int)(j), (int)(i + 2), (int)(j + 2)])
+        qcc.append(rem(), [(int)(j), (int)(i)])
+        i += (2 * N)
+        j += (2 * N) # going through the i-j pairs rowwise i.e.: i_11 ... i_1m, i_21 ... i_2m  .....
+    qcc.barrier(label="step_2")
     return qcc
 
-def step_3(qc: QuantumCircuit, all_qubit_num: int) -> QuantumCircuit:
+def step_3(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc = qc.copy()
+    a = 0 # letter variable means the first occurence of that letter
+    shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
+    d = a + shift_ad
+    shift_ah = (6 * (M / 2)) + 1 # a, b, c, d, e, f, g1 (h is even)
+    h = a + shift_ah
+    shift_ai = 8 * (M / 2) # a, b, c, d, e, f, g, h (i is odd)
+    i = a + shift_ai
+    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    j = a + shift_aj + N
+    for x in range((int)(M / 2)):
+        qcc.append(add(), [(int)(d), (int)(h), (int)(i), (int)(j)])
+        d += 2
+        h += 2
+        i += (2 * N)
+        j += (2 * N)
+    qcc.barrier(label="step_3")
     return qcc
 
-def step_4(qc: QuantumCircuit, all_qubit_num: int) -> QuantumCircuit:
+def step_4(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc = qc.copy()
+    a = 0
+    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    j = a + shift_aj + N
+    skip_ij = N * M
+    shift_ak = (8 * (M / 2)) + skip_ij # a, b, c, d, e, f, g, h, i, j (k is odd)
+    k = a + shift_ak
+    shift_al = (8 * (M / 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
+    l = a + shift_al
+    shift_am = (8 * (M / 2)) + skip_ij + (2 * (M / 2)) # a, b, c, d, e, f, g, h, i, j, k, l (m is odd)
+    m = a + shift_am
+    shift_an = ((8 * (M / 2)) + skip_ij + (2 * (M / 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
+    n = a + shift_an
+    for x in range((int)(M / 2)):
+        qcc.append(fanout(), [(int)(j), (int)(k), (int)(l), (int)(m), (int)(n)])
+        j += (2 * N)
+        k += 2
+        l += 2
+        m += 2
+        n += 2
+    qcc.barrier(label="step 4")
     return qcc
 
-def step_5(qc: QuantumCircuit, all_qubit_num: int) -> QuantumCircuit:
+def step_5(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc = qc.copy()
+    a = 0
+    skip_ij = N * M
+    shift_an = ((8 * (M / 2)) + skip_ij + (2 * (M / 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
+    n = a + shift_an
+    shift_af = (4 * (M / 2)) + 1 # a, b, c, d, e1 (f is even)
+    f = a + shift_af
+    shift_al = (8 * (M / 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
+    l = a + shift_al
+    shift_ab = 1 # a1 (b is even)
+    b = a + shift_ab
+    for x in range((int)(M / 2)):
+        qcc.cx((int)(n), (int)(f))
+        qcc.cx((int)(l), (int)(b))
+        n += 2
+        f += 2
+        l += 2
+        b += 2
+    qcc.barrier(label="step 5")
     return qcc
 
-def step_6(qc: QuantumCircuit, all_qubit_num: int) -> QuantumCircuit:
+def step_6(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc = qc.copy()
+    a = 0
+    skip_ij = N * M
+    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    j = a + shift_aj + N
+    shift_an = ((8 * (M / 2)) + skip_ij + (2 * (M / 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
+    n = a + shift_an
+    shift_al = (8 * (M / 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
+    l = a + shift_al
+    for x in range((int)(M / 2)):
+        qcc.append(rem(), [(int)(n), (int)(j)])
+        qcc.append(rem(), [(int)(l), (int)(j)])
+        j += (2 * N)
+        n += 2
+        l += 2
+    qcc.barrier(label="step 6")
     return qcc
 
-def step_7(qc: QuantumCircuit, all_qubit_num: int) -> QuantumCircuit:
+def step_7(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc = qc.copy()
+    a = 0
+    skip_ij = N * M
+    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    j = a + shift_aj + N
+    shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
+    d = a + shift_ad
+    shift_ah = (6 * (M / 2)) + 1 # a, b, c, d, e, f, g1 (h is even)
+    h = a + shift_ah
+    for x in range((int)(M / 2)):
+        qcc.append(remadd(), [(int)(d), (int)(h), (int)(j)])
+        j += (2 * N)
+        d += 2
+        h += 2
+    qcc.barrier(label="step 7")
     return qcc
 
-def step_8(qc: QuantumCircuit, all_qubit_num: int) -> QuantumCircuit:
+def step_8(qc: QuantumCircuit, M: int) -> QuantumCircuit:
     qcc = qc.copy()
+    a = 0
+    shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
+    d = a + shift_ad
+    shift_ah = (6 * (M / 2)) + 1 # a, b, c, d, e, f, g1 (h is even)
+    h = a + shift_ah
+    shift_ae = 4 * (M / 2) # a, b, c, d (e is odd)
+    e = a + shift_ae
+    for x in range((int)(M / 2)):
+        qcc.append(rem(), [(int)(d), (int)(a)])
+        qcc.append(rem(), [(int)(h), (int)(e)])
+        d += 2
+        h += 2
+        a += 2
+        e += 2
+    qcc.save_stabilizer("step 8")
     return qcc
 
 # Encoding circuit function
@@ -83,7 +207,17 @@ def general_encoding() -> QuantumCircuit:
     M = 4
     all_qubit_num = calc_all_qubit_num(N, M)
 
-    qc = QuantumCircuit(all_qubit_num)
+    qc_init = step_init(all_qubit_num)
+    qc_input = step_input(qc_init, all_qubit_num)
+    qc_1 = step_1(qc_input, M)
+    qc_2 = step_2(qc_1, M ,N)
+    qc_3 = step_3(qc_2, M, N)
+    qc_4 = step_4(qc_3, M, N)
+    qc_5 = step_5(qc_4, M, N)
+    qc_6 = step_6(qc_5, M, N)
+    qc_7 = step_7(qc_6, M, N)
+    qc = step_8(qc_7, M)
+    #qc.save_stabilizer("step 8")
     
     # Initialize quantum circuit
     '''qc = QuantumCircuit(QuantumRegister(1, name='A1'), #0
@@ -122,11 +256,11 @@ def general_encoding() -> QuantumCircuit:
     # Adding gates to the circuit
 
     # Input
-    for i in range(0,31,2):
+    '''for i in range(0,31,2):
         qc.h(i)
     
     for i in range(0,31,2):
-        qc.cx(i, i+1)
+        qc.cx(i, i+1)'''
 
     #qc.h(0)
     #qc.h(2)
@@ -160,56 +294,56 @@ def general_encoding() -> QuantumCircuit:
     #qc.cx(26,27)
     #qc.cx(28,29)
     #qc.cx(30,31)
-    qc.barrier(label="input")
+    #qc.barrier(label="input")
 
     # Step 1
-    qc.append(con(), [0,4,5])
-    qc.append(con(), [2,6,7])
-    qc.append(con(), [8,12,13])
-    qc.append(con(), [10,14,15])
-    qc.barrier(label="step 1")
+    #qc.append(con(), [0,4,5])
+    #qc.append(con(), [2,6,7])
+    #qc.append(con(), [8,12,13])
+    #qc.append(con(), [10,14,15])
+    #qc.barrier(label="step 1")
 
     # Step 2
-    qc.append(con(), [17,18,19])
-    qc.append(rem(), [17,16])
-    qc.append(con(), [21,22,23])
-    qc.append(rem(), [21,20])
-    qc.barrier(label="step 2")
+    #qc.append(con(), [17,18,19])
+    #qc.append(rem(), [17,16])
+    #qc.append(con(), [21,22,23])
+    #qc.append(rem(), [21,20])
+    #qc.barrier(label="step 2")
 
     # Step 3
-    qc.append(add(), [5,13,16,19])
-    qc.append(add(), [7,15,20,23])
-    qc.barrier(label="step 3")
+    #qc.append(add(), [5,13,16,19])
+    #qc.append(add(), [7,15,20,23])
+    #qc.barrier(label="step 3")
 
     # Step 4
-    qc.append(fanout(), [19,24,25,28,29])
-    qc.append(fanout(), [23,26,27,30,31])
-    qc.barrier(label="step 4")
+    #qc.append(fanout(), [19,24,25,28,29])
+    #qc.append(fanout(), [23,26,27,30,31])
+    #qc.barrier(label="step 4")
 
     # Step 5
-    qc.cx(29,9)
-    qc.cx(31,11)
-    qc.cx(25,1)
-    qc.cx(27,3)
-    qc.barrier(label="step 5")
+    #qc.cx(29,9)
+    #qc.cx(31,11)
+    #qc.cx(25,1)
+    #qc.cx(27,3)
+    #qc.barrier(label="step 5")
 
     # Step 6
-    qc.append(rem(), [29,19])
-    qc.append(rem(), [31,23])
-    qc.append(rem(), [25,19])
-    qc.append(rem(), [27,23])
-    qc.barrier(label="step 6")
+    #qc.append(rem(), [29,19])
+    #qc.append(rem(), [31,23])
+    #qc.append(rem(), [25,19])
+    #qc.append(rem(), [27,23])
+    #qc.barrier(label="step 6")
 
     # Step 7
-    qc.append(remadd(), [5,13,19])
-    qc.append(remadd(), [7,15,23])
-    qc.barrier(label="step 7")
+    #qc.append(remadd(), [5,13,19])
+    #qc.append(remadd(), [7,15,23])
+    #qc.barrier(label="step 7")
 
     # Step 8
-    qc.append(rem(), [5,0])
-    qc.append(rem(), [7,2])
-    qc.append(rem(), [13,8])
-    qc.append(rem(), [15,10])
-    qc.save_stabilizer("step 8")
+    #qc.append(rem(), [5,0])
+    #qc.append(rem(), [7,2])
+    #qc.append(rem(), [13,8])
+    #qc.append(rem(), [15,10])
+    #qc.save_stabilizer("step 8")
 
     return qc

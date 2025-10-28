@@ -95,7 +95,7 @@ def trace_debugger(global_state: Statevector | DensityMatrix, target_qubits: Lis
         print("No individual qubit is entangled with the pair.")
 
 # List all of the quantum registers of a circuit
-def list_qubit_registers(qc: QuantumCircuit):
+def list_qubit_registers(qc: QuantumCircuit) -> None:
     for i, q in enumerate(qc.qubits):
         print(f"{i}: {q}")
     print("\n")
