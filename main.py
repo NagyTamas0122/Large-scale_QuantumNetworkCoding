@@ -19,13 +19,7 @@ def main() -> int:
     #test_encoding()
     #test_encoding_2_2()
     #test_encoding_2_4()
-    test_general_encoding(1, 2)
-
-    #import qiskit
-    #import qiskit_aer
-
-    #print("Qiskit version:", qiskit.__version__)
-    #print("Qiskit Aer version:", qiskit_aer.__version__)
+    test_general_encoding(2, 4)
 
     return 0
 

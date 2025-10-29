@@ -96,93 +96,113 @@ def trace_debugger(global_state: Statevector | DensityMatrix, target_qubits: Lis
 
 # List all of the quantum registers of a circuit
 def list_qubit_registers(qc: QuantumCircuit) -> None:
+    
     for i, q in enumerate(qc.qubits):
         print(f"{i}: {q}")
+    
     print("\n")
 
-def letter_num(N, M):
-    normal_letters = (M * 2 * 2) + (2 * M)
-    ij_letters = N * M
-    
-    return normal_letters, ij_letters
-
+# Calulating necessary qubit number for the circuit
 def calc_all_qubit_num(N: int, M: int) -> int:
     
-    # M is pair i.e.: M=3 means 3 pairs so 3*2=6
-    # There are source and target as well so need to double the M
-    # Need to double that again because 1 link to source and its target and 1 link to source and its edge relay
+    # M is the pair of source-target nodes i.e.: M = 4 means 4 source and 4 target
+    # Because they are pairs we need to double the M
+    # Need to double that again because 1 link from source to its target and 1 link from source to its edge relay node
     source_target_node_pairs = M * 2 * 2
     
     # There are alaways 2 edge relay nodes
-    # Both of them need exactly M piece of qubits so need to multiply thoose 2 with M
+    # Both of them need exactly M piece of qubits so need to multiply those 2 with M
     edge_relay_node_pairs = 2 * M
     
     # N is the hop number so there are alaways N+1 pieces of relay nodes
     # Each hop need 2 qubits to form an link and every pair only needs one line so M must be divided by 2
-    # All in all N*2*(M/2), and the double and half operation cancels eachother
+    # All in all it's N * 2 * (M / 2), and the double and half operation cancels each other
     hop_inbetween_node_pairs = N * M
     
     return source_target_node_pairs + edge_relay_node_pairs + hop_inbetween_node_pairs
 
-def find_letter(letter, N, M):
+# Finding the first occurrence of a letter (quantum register)
+# Afer finding it I can exploit the properties of the circuit (namely that the letters are alawys in pairs i.e.: A-B, C-D, E-F ...) 
+def find_letter(letter: str, N: int, M: int) -> int:
+    
+    # First letter (quantum register) is alawys A1 (0th index)
     a = 0
+    
+    # Need to differentiate the I-J pair for post J letter pinpointing
     skip_ij = N * M
+    
+    # Searching for the index of the first occurrence of the specific letter (quantum register)
     match letter:
+        
         case 'A':
             a = 0
             return (int)(a)
+        
         case 'B':
             shift_ab = 1 # a1 (b is even)
             b = a + shift_ab
             return (int)(b)
+        
         case 'C':
             shift_ac = 2 * (M // 2) # a, b (c is odd)
             c = a + shift_ac
             return (int)(c)
+        
         case 'D':
             shift_ad = (2 * (M // 2)) + 1 # a, b, c1 (d is even)
             d = a + shift_ad
             return (int)(d)
+        
         case 'E':
             shift_ae = 4 * (M // 2) # a, b, c, d (e is odd)
             e = a + shift_ae
             return (int)(e)
+        
         case 'F':
             shift_af = (4 * (M // 2)) + 1 # a, b, c, d, e1 (f is even)
             f = a + shift_af
             return (int)(f)
+        
         case 'G':
             shift_ag = 6 * (M // 2) # a, b, c, d, e, f (g is odd)
             g = a + shift_ag
             return (int)(g)
+        
         case 'H':
             shift_ah = 6 * (M // 2) + 1 # a, b, c, d, e, f, g1 (h is even)
             h = a + shift_ah
             return (int)(h)
+        
         case 'I':
             shift_ai = 8 * (M // 2) # a, b, c, d, e, f, g, h (i is odd)
             i = a + shift_ai
             return (int)(i)
+        
         case 'J':
             shift_aj = (8 * (M // 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
             j = a + shift_aj
             return (int)(j)
+        
         case 'K':
             shift_ak = (8 * (M // 2)) + skip_ij # a, b, c, d, e, f, g, h, i, j (k is odd)
             k = a + shift_ak
             return (int)(k)
+        
         case 'L':
             shift_al = (8 * (M // 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
             l = a + shift_al
             return (int)(l)
+        
         case 'M':
             shift_am = (8 * (M // 2)) + skip_ij + (2 * (M // 2)) # a, b, c, d, e, f, g, h, i, j, k, l (m is odd)
             m = a + shift_am
             return (int)(m)
+        
         case 'N':
             shift_an = ((8 * (M // 2)) + skip_ij + (2 * (M // 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
             n = a + shift_an
             return (int)(n)
+        
         case _:
             return -1
     
