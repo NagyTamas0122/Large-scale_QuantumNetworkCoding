@@ -4,24 +4,7 @@ from codes.connection_fanout import fanout
 from codes.removal import rem
 from codes.removal_add import remadd
 from qiskit import QuantumCircuit, QuantumRegister
-
-def calc_all_qubit_num(n: int, m: int) -> int:
-    
-    # M is pair i.e.: M=3 means 3 pairs so 3*2=6
-    # There are source and target as well so need to double the M
-    # Need to double that again because 1 link to source and its target and 1 link to source and its edge relay
-    source_target_node_pairs = m * 2 * 2
-    
-    # There are alaways 2 edge relay nodes
-    # Both of them need exactly M piece of qubits so need to multiply thoose 2 with M
-    edge_relay_node_pairs = 2 * m
-    
-    # N is the hop number so there are alaways N+1 pieces of relay nodes
-    # Each hop need 2 qubits to form an link and every pair only needs one line so M must be divided by 2
-    # All in all N*2*(M/2), and the double and half operation cancels eachother
-    hop_inbetween_node_pairs = n * m
-    
-    return source_target_node_pairs + edge_relay_node_pairs + hop_inbetween_node_pairs
+from codes.helper import list_qubit_registers, calc_all_qubit_num, find_letter
 
 def step_init(all_qubit_num: int) -> QuantumCircuit:
     qc = QuantumCircuit(all_qubit_num)
@@ -36,60 +19,78 @@ def step_input(qc: QuantumCircuit, all_qubit_num: int) -> QuantumCircuit:
     qcc.barrier(label="input")
     return qcc
 
-def step_1(qc: QuantumCircuit, M: int) -> QuantumCircuit:
+def step_1(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
-    a = 0 # letter variable means the first occurence of that letter
-    shift_ac = 2 * (M / 2) # a, b (c is odd)
-    c = a + shift_ac
-    shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
-    d = a + shift_ad
+    #a = 0 # letter variable means the first occurence of that letter
+    #shift_ac = 2 * (M / 2) # a, b (c is odd)
+    #c = a + shift_ac
+    #shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
+    #d = a + shift_ad
+    a = find_letter('A', N, M)
+    c = find_letter('C', N, M)
+    d = find_letter('D', N, M)
     for x in range((int)(M / 2)):
-        qcc.append(con(), [a, (int)(c), (int)(d)])
+        qcc.append(con(), [a, c, d])
         a += 2
         c += 2
         d += 2
-    a = 0
-    shift_ae = 4 * (M / 2) # a, b, c, d (e is odd)
-    e = a + shift_ae
-    shift_ag = 6 * (M / 2) # a, b, c, d, e, f (g is odd)
-    g = a + shift_ag
-    shift_ah = 6 * (M / 2) + 1 # a, b, c, d, e, f, g1 (h is even)
-    h = a + shift_ah
+    #a = 0
+    #shift_ae = 4 * (M / 2) # a, b, c, d (e is odd)
+    #e = a + shift_ae
+    #shift_ag = 6 * (M / 2) # a, b, c, d, e, f (g is odd)
+    #g = a + shift_ag
+    #shift_ah = 6 * (M / 2) + 1 # a, b, c, d, e, f, g1 (h is even)
+    #h = a + shift_ah
+    e = find_letter('E', N, M)
+    g = find_letter('G', N, M)
+    h = find_letter('H', N, M)
     for x in range((int)(M / 2)):
-        qcc.append(con(), [(int)(e), (int)(g), (int)(h)])
+        qcc.append(con(), [e, g, h])
         e += 2
         g += 2
         h += 2
     qcc.barrier(label="step_1")
     return qcc
 
-def step_2(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
+def step_2(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
-    a = 0 # letter variable means the first occurence of that letter
-    shift_ai = 8 * (M / 2) # a, b, c, d, e, f, g, h (i is odd)
-    i = a + shift_ai
-    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
-    j = a + shift_aj
-    for x in range((int)(N)):
-        qcc.append(con(), [(int)(j), (int)(i + 2), (int)(j + 2)])
-        qcc.append(rem(), [(int)(j), (int)(i)])
+    if N < 2:
+        return qcc
+    #a = 0 # letter variable means the first occurence of that letter
+    #shift_ai = 8 * (M / 2) # a, b, c, d, e, f, g, h (i is odd)
+    #i = a + shift_ai
+    #shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    #j = a + shift_aj
+    i = find_letter('I', N, M)
+    j = find_letter('J', N, M)
+    for x in range((int)((M / 2) * (N - 1))):
+        qcc.append(con(), [j, i + 2, j + 2])
+        qcc.append(rem(), [j, i])
         i += (2 * N)
         j += (2 * N) # going through the i-j pairs rowwise i.e.: i_11 ... i_1m, i_21 ... i_2m  .....
     qcc.barrier(label="step_2")
     return qcc
 
-def step_3(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
+def step_3(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
-    a = 0 # letter variable means the first occurence of that letter
-    shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
-    d = a + shift_ad
-    shift_ah = (6 * (M / 2)) + 1 # a, b, c, d, e, f, g1 (h is even)
-    h = a + shift_ah
-    shift_ai = 8 * (M / 2) # a, b, c, d, e, f, g, h (i is odd)
-    i = a + shift_ai
-    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
-    j = a + shift_aj + N
+    #a = 0 # letter variable means the first occurence of that letter
+    #shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
+    #d = a + shift_ad
+    #shift_ah = (6 * (M / 2)) + 1 # a, b, c, d, e, f, g1 (h is even)
+    #h = a + shift_ah
+    #shift_ai = 8 * (M / 2) # a, b, c, d, e, f, g, h (i is odd)
+    #i = a + shift_ai
+    #shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    #j = a + shift_aj + N
+    d = find_letter('D', N, M)
+    h = find_letter('H', N, M)
+    i = find_letter('I', N, M)
+    j = find_letter('J', N, M) + N
+    if N < 2:
+        j -= N
+    #print(f"D={d}, H={h}, I={i}, J={j}")
     for x in range((int)(M / 2)):
+        #print(f"loop {x}: d={d}, h={h}, i={i}, j={j}")
         qcc.append(add(), [(int)(d), (int)(h), (int)(i), (int)(j)])
         d += 2
         h += 2
@@ -98,21 +99,30 @@ def step_3(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc.barrier(label="step_3")
     return qcc
 
-def step_4(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
+def step_4(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
-    a = 0
-    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
-    j = a + shift_aj + N
-    skip_ij = N * M
-    shift_ak = (8 * (M / 2)) + skip_ij # a, b, c, d, e, f, g, h, i, j (k is odd)
-    k = a + shift_ak
-    shift_al = (8 * (M / 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
-    l = a + shift_al
-    shift_am = (8 * (M / 2)) + skip_ij + (2 * (M / 2)) # a, b, c, d, e, f, g, h, i, j, k, l (m is odd)
-    m = a + shift_am
-    shift_an = ((8 * (M / 2)) + skip_ij + (2 * (M / 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
-    n = a + shift_an
+    #a = 0
+    #shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    #j = a + shift_aj + N
+    #skip_ij = N * M
+    #shift_ak = (8 * (M / 2)) + skip_ij # a, b, c, d, e, f, g, h, i, j (k is odd)
+    #k = a + shift_ak
+    #shift_al = (8 * (M / 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
+    #l = a + shift_al
+    #shift_am = (8 * (M / 2)) + skip_ij + (2 * (M / 2)) # a, b, c, d, e, f, g, h, i, j, k, l (m is odd)
+    #m = a + shift_am
+    #shift_an = ((8 * (M / 2)) + skip_ij + (2 * (M / 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
+    #n = a + shift_an
+    j = find_letter('J', N, M) + N
+    k = find_letter('K', N, M)
+    l = find_letter('L', N, M)
+    m = find_letter('M', N, M)
+    n = find_letter('N', N, M)
+    if N < 2:
+        j -= N
+    print(f"J={j}, K={k}, L={l}, M={m}, N={n}")
     for x in range((int)(M / 2)):
+        print(f"loop {x}: j={j}, k={k}, l={l}, m={m}, n={n}")
         qcc.append(fanout(), [(int)(j), (int)(k), (int)(l), (int)(m), (int)(n)])
         j += (2 * N)
         k += 2
@@ -122,18 +132,22 @@ def step_4(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc.barrier(label="step 4")
     return qcc
 
-def step_5(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
+def step_5(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
-    a = 0
-    skip_ij = N * M
-    shift_an = ((8 * (M / 2)) + skip_ij + (2 * (M / 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
-    n = a + shift_an
-    shift_af = (4 * (M / 2)) + 1 # a, b, c, d, e1 (f is even)
-    f = a + shift_af
-    shift_al = (8 * (M / 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
-    l = a + shift_al
-    shift_ab = 1 # a1 (b is even)
-    b = a + shift_ab
+    #a = 0
+    #skip_ij = N * M
+    #shift_an = ((8 * (M / 2)) + skip_ij + (2 * (M / 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
+    #n = a + shift_an
+    #shift_af = (4 * (M / 2)) + 1 # a, b, c, d, e1 (f is even)
+    #f = a + shift_af
+    #shift_al = (8 * (M / 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
+    #l = a + shift_al
+    #shift_ab = 1 # a1 (b is even)
+    #b = a + shift_ab
+    n = find_letter('N', N, M)
+    f = find_letter('F', N, M)
+    l = find_letter('L', N, M)
+    b = find_letter('B', N, M)
     for x in range((int)(M / 2)):
         qcc.cx((int)(n), (int)(f))
         qcc.cx((int)(l), (int)(b))
@@ -144,16 +158,21 @@ def step_5(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc.barrier(label="step 5")
     return qcc
 
-def step_6(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
+def step_6(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
-    a = 0
-    skip_ij = N * M
-    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
-    j = a + shift_aj + N
-    shift_an = ((8 * (M / 2)) + skip_ij + (2 * (M / 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
-    n = a + shift_an
-    shift_al = (8 * (M / 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
-    l = a + shift_al
+    #a = 0
+    #skip_ij = N * M
+    #shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    #j = a + shift_aj + N
+    #shift_an = ((8 * (M / 2)) + skip_ij + (2 * (M / 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
+    #n = a + shift_an
+    #shift_al = (8 * (M / 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
+    #l = a + shift_al
+    j = find_letter('J', N, M) + N
+    n = find_letter('N', N, M)
+    l = find_letter('L', N, M)
+    if N < 2:
+        j -= N
     for x in range((int)(M / 2)):
         qcc.append(rem(), [(int)(n), (int)(j)])
         qcc.append(rem(), [(int)(l), (int)(j)])
@@ -163,16 +182,21 @@ def step_6(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc.barrier(label="step 6")
     return qcc
 
-def step_7(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
+def step_7(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
-    a = 0
-    skip_ij = N * M
-    shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
-    j = a + shift_aj + N
-    shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
-    d = a + shift_ad
-    shift_ah = (6 * (M / 2)) + 1 # a, b, c, d, e, f, g1 (h is even)
-    h = a + shift_ah
+    #a = 0
+    #skip_ij = N * M
+    #shift_aj = (8 * (M / 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+    #j = a + shift_aj + N
+    #shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
+    #d = a + shift_ad
+    #shift_ah = (6 * (M / 2)) + 1 # a, b, c, d, e, f, g1 (h is even)
+    #h = a + shift_ah
+    j = find_letter('J', N, M) + N
+    d = find_letter('D', N, M)
+    h = find_letter('H', N, M)
+    if N < 2:
+        j -= N
     for x in range((int)(M / 2)):
         qcc.append(remadd(), [(int)(d), (int)(h), (int)(j)])
         j += (2 * N)
@@ -181,15 +205,19 @@ def step_7(qc: QuantumCircuit, M: int, N: int) -> QuantumCircuit:
     qcc.barrier(label="step 7")
     return qcc
 
-def step_8(qc: QuantumCircuit, M: int) -> QuantumCircuit:
+def step_8(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
-    a = 0
-    shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
-    d = a + shift_ad
-    shift_ah = (6 * (M / 2)) + 1 # a, b, c, d, e, f, g1 (h is even)
-    h = a + shift_ah
-    shift_ae = 4 * (M / 2) # a, b, c, d (e is odd)
-    e = a + shift_ae
+    #a = 0
+    #shift_ad = (2 * (M / 2)) + 1 # a, b, c1 (d is even)
+    #d = a + shift_ad
+    #shift_ah = (6 * (M / 2)) + 1 # a, b, c, d, e, f, g1 (h is even)
+    #h = a + shift_ah
+    #shift_ae = 4 * (M / 2) # a, b, c, d (e is odd)
+    #e = a + shift_ae
+    a = find_letter('A', N, M)
+    d = find_letter('D', N, M)
+    h = find_letter('H', N, M)
+    e = find_letter('E', N, M)
     for x in range((int)(M / 2)):
         qcc.append(rem(), [(int)(d), (int)(a)])
         qcc.append(rem(), [(int)(h), (int)(e)])
@@ -201,22 +229,23 @@ def step_8(qc: QuantumCircuit, M: int) -> QuantumCircuit:
     return qcc
 
 # Encoding circuit function
-def general_encoding() -> QuantumCircuit:
+def general_encoding(N: int, M: int) -> QuantumCircuit:
 
-    N = 2
-    M = 4
+    #N = 2
+    #M = 4
     all_qubit_num = calc_all_qubit_num(N, M)
 
     qc_init = step_init(all_qubit_num)
+    #list_qubit_registers(qc_init)
     qc_input = step_input(qc_init, all_qubit_num)
-    qc_1 = step_1(qc_input, M)
-    qc_2 = step_2(qc_1, M ,N)
-    qc_3 = step_3(qc_2, M, N)
-    qc_4 = step_4(qc_3, M, N)
-    qc_5 = step_5(qc_4, M, N)
-    qc_6 = step_6(qc_5, M, N)
-    qc_7 = step_7(qc_6, M, N)
-    qc = step_8(qc_7, M)
+    qc_1 = step_1(qc_input, N, M)
+    qc_2 = step_2(qc_1, N ,M)
+    qc_3 = step_3(qc_2, N, M)
+    qc_4 = step_4(qc_3, N, M)
+    qc_5 = step_5(qc_4, N, M)
+    qc_6 = step_6(qc_5, N, M)
+    qc_7 = step_7(qc_6, N, M)
+    qc = step_8(qc_7, N, M)
     #qc.save_stabilizer("step 8")
     
     # Initialize quantum circuit
