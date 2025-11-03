@@ -35,6 +35,9 @@ def test_general_encoding(N: int, M: int) -> None:
         print(f"Most likely Bell state for entangled A{idx}, F{idx} qubits: {state_af}\n")
         print(f"Purity of the Bell state of entangled A{idx}, F{idx} qubits: {purity_af:.4f}\n")
         
+        # Stepping
+        a += 2
+        f += 2
         idx += 1
     
     idx = 1 # Reset index for reuse
@@ -50,4 +53,7 @@ def test_general_encoding(N: int, M: int) -> None:
         print(f"Most likely Bell state for entangled B{idx}, E{idx} qubits: {state_be}\n")
         print(f"Purity of the Bell state of entangled B{idx}, E{idx} qubits: {purity_be:.4f}\n")
         
+        # Stepping
+        b += 2
+        e += 2
         idx += 1

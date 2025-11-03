@@ -6,6 +6,10 @@ QNC - like its classical counterpart (Linear Network Coding) - gives answer to a
 
 All modells are based on scientific paper: https://journals.aps.org/pra/abstract/10.1103/PhysRevA.86.032331
 
+LQNC is another variant of this. It generalizes QNC with 2 custom dimensions. N is the number of hops between relay nodes, M is the number of source-target node pairs.
+
+The idea behind the generalization can be found in this scientific paper: https://ieeexplore.ieee.org/document/8019800
+
 Installation guide: https://docs.quantum.ibm.com/guides/install-qiskit
 
 Example step-by-step installation guide:

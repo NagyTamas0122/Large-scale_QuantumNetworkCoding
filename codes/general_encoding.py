@@ -29,7 +29,7 @@ def step_input(qc: QuantumCircuit, all_qubit_num: int) -> QuantumCircuit:
 def step_1(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
     
-    OP_NUM = (int)(M / 2) # Number of operations (excluding step 2)
+    OP_NUM = (int)(M // 2) # Number of operations
     
     a = find_letter('A', N, M)
     c = find_letter('C', N, M)
@@ -62,15 +62,24 @@ def step_2(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     if N < 2:
         return qcc
     
-    OP_NUM = (int)((M / 2) * (N - 1)) # Number of operations (specifically for step 2)
+    OP_NUM = (int)(M // 2) # Number of operations (How many "lines")
+    OP_NUM_LINE = (int)(N - 1) # How many con-rem in 1 "line"
     i = find_letter('I', N, M)
+    i_line = find_letter('I', N, M)
     j = find_letter('J', N, M)
-    
+    j_line = find_letter('J', N, M)
+
+    # Going through the I-J pairs columnwise i.e.: I_11 ... I_1m, I_21 ... I_2m  .....
     for x in range(OP_NUM):
-        qcc.append(con(), [j, i + 2, j + 2])
-        qcc.append(rem(), [j, i])
-        i += (2 * N)
-        j += (2 * N) # Going through the I-J pairs columnwise i.e.: I_11 ... I_1m, I_21 ... I_2m  .....
+        for y in range(OP_NUM_LINE):
+            qcc.append(con(), [j, i + 2, j + 2])
+            qcc.append(rem(), [j, i_line])
+            i += 2
+            j += 2
+        i_line += (2 * N)
+        i = i_line
+        j_line += (2 * N)
+        j = j_line
     
     qcc.barrier(label="step_2")
     
@@ -79,15 +88,15 @@ def step_2(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
 def step_3(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
     
-    OP_NUM = (int)(M / 2) # Number of operations (excluding step 2)
+    OP_NUM = (int)(M // 2) # Number of operations
     d = find_letter('D', N, M)
     h = find_letter('H', N, M)
     i = find_letter('I', N, M)
-    j = find_letter('J', N, M) + N
+    j = find_letter('J', N, M) + 2 * (N - 1) # Last J in first "line"
     
     # If N = 1 then the first occurrence of j is the last as well
     if N < 2:
-        j -= N
+        j -= 2 * (N - 1)
     
     for x in range(OP_NUM):
         qcc.append(add(), [d, h, i, j])
@@ -103,8 +112,8 @@ def step_3(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
 def step_4(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
     
-    OP_NUM = (int)(M / 2) # Number of operations (excluding step 2)
-    j = find_letter('J', N, M) + N
+    OP_NUM = (int)(M // 2) # Number of operations
+    j = find_letter('J', N, M) + 2 * (N - 1) # Last J in first "line"
     k = find_letter('K', N, M)
     l = find_letter('L', N, M)
     m = find_letter('M', N, M)
@@ -112,7 +121,7 @@ def step_4(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     
     # If N = 1 then the first occurrence of j is the last as well
     if N < 2:
-        j -= N
+        j -= 2 * (N - 1)
     
     for x in range(OP_NUM):
         qcc.append(fanout(), [j, k, l, m, n])
@@ -129,7 +138,7 @@ def step_4(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
 def step_5(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
     
-    OP_NUM = (int)(M / 2) # Number of operations (excluding step 2)
+    OP_NUM = (int)(M // 2) # Number of operations
     n = find_letter('N', N, M)
     f = find_letter('F', N, M)
     l = find_letter('L', N, M)
@@ -150,14 +159,14 @@ def step_5(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
 def step_6(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
     
-    OP_NUM = (int)(M / 2) # Number of operations (excluding step 2)
-    j = find_letter('J', N, M) + N
+    OP_NUM = (int)(M // 2) # Number of operations
+    j = find_letter('J', N, M) + 2 * (N - 1) # Last J in first "line"
     n = find_letter('N', N, M)
     l = find_letter('L', N, M)
     
     # If N = 1 then the first occurrence of j is the last as well
     if N < 2:
-        j -= N
+        j -= 2 * (N - 1)
     
     for x in range(OP_NUM):
         qcc.append(rem(), [n, j])
@@ -173,14 +182,14 @@ def step_6(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
 def step_7(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
     
-    OP_NUM = (int)(M / 2) # Number of operations (excluding step 2)
-    j = find_letter('J', N, M) + N
+    OP_NUM = (int)(M // 2) # Number of operations
+    j = find_letter('J', N, M) + 2 * (N - 1) # Last J in first "line"
     d = find_letter('D', N, M)
     h = find_letter('H', N, M)
     
     # If N = 1 then the first occurrence of j is the last as well
     if N < 2:
-        j -= N
+        j -= 2 * (N - 1)
     
     for x in range(OP_NUM):
         qcc.append(remadd(), [d, h, j])
@@ -195,7 +204,7 @@ def step_7(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
 def step_8(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
     qcc = qc.copy()
     
-    OP_NUM = (int)(M / 2) # Number of operations (excluding step 2)
+    OP_NUM = (int)(M // 2) # Number of operations
     a = find_letter('A', N, M)
     d = find_letter('D', N, M)
     h = find_letter('H', N, M)
@@ -216,11 +225,17 @@ def step_8(qc: QuantumCircuit, N: int, M: int) -> QuantumCircuit:
 # General encoding circuit function
 def general_encoding(N: int, M: int) -> QuantumCircuit:
 
+    # Checking for invalid N value
+    assert N >= 1 and isinstance(N, int), "N must be at least 1 and must be positive integer!"
+
+    # Checking for invalid M value
+    assert M >= 2 and M % 2 == 0 and isinstance(M, int), "M must be at least 2 and must be positive even integer!"
+    
+    # Calculating the necessary number of qubits to create the circuit
     all_qubit_num = calc_all_qubit_num(N, M)
 
     # Initialize quantum circuit
     qc_init = step_init(all_qubit_num)
-    #list_qubit_registers(qc_init)
     
     # Input
     qc_input = step_input(qc_init, all_qubit_num)

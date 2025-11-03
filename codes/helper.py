@@ -130,6 +130,9 @@ def find_letter(letter: str, N: int, M: int) -> int:
     
     # Need to differentiate the I-J pair for post J letter pinpointing
     skip_ij = N * M
+
+    # Number of operations
+    OP_NUM = (int)(M // 2)
     
     # Searching for the index of the first occurrence of the specific letter (quantum register)
     match letter:
@@ -144,62 +147,62 @@ def find_letter(letter: str, N: int, M: int) -> int:
             return (int)(b)
         
         case 'C':
-            shift_ac = 2 * (M // 2) # a, b (c is odd)
+            shift_ac = 2 * OP_NUM # a, b (c is odd)
             c = a + shift_ac
             return (int)(c)
         
         case 'D':
-            shift_ad = (2 * (M // 2)) + 1 # a, b, c1 (d is even)
+            shift_ad = (2 * OP_NUM) + 1 # a, b, c1 (d is even)
             d = a + shift_ad
             return (int)(d)
         
         case 'E':
-            shift_ae = 4 * (M // 2) # a, b, c, d (e is odd)
+            shift_ae = 4 * OP_NUM # a, b, c, d (e is odd)
             e = a + shift_ae
             return (int)(e)
         
         case 'F':
-            shift_af = (4 * (M // 2)) + 1 # a, b, c, d, e1 (f is even)
+            shift_af = (4 * OP_NUM) + 1 # a, b, c, d, e1 (f is even)
             f = a + shift_af
             return (int)(f)
         
         case 'G':
-            shift_ag = 6 * (M // 2) # a, b, c, d, e, f (g is odd)
+            shift_ag = 6 * OP_NUM # a, b, c, d, e, f (g is odd)
             g = a + shift_ag
             return (int)(g)
         
         case 'H':
-            shift_ah = 6 * (M // 2) + 1 # a, b, c, d, e, f, g1 (h is even)
+            shift_ah = 6 * OP_NUM + 1 # a, b, c, d, e, f, g1 (h is even)
             h = a + shift_ah
             return (int)(h)
         
         case 'I':
-            shift_ai = 8 * (M // 2) # a, b, c, d, e, f, g, h (i is odd)
+            shift_ai = 8 * OP_NUM # a, b, c, d, e, f, g, h (i is odd)
             i = a + shift_ai
             return (int)(i)
         
         case 'J':
-            shift_aj = (8 * (M // 2)) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
+            shift_aj = (8 * OP_NUM) + 1 # a, b, c, d, e, f, g, h, i1 (j is even)
             j = a + shift_aj
             return (int)(j)
         
         case 'K':
-            shift_ak = (8 * (M // 2)) + skip_ij # a, b, c, d, e, f, g, h, i, j (k is odd)
+            shift_ak = (8 * OP_NUM) + skip_ij # a, b, c, d, e, f, g, h, i, j (k is odd)
             k = a + shift_ak
             return (int)(k)
         
         case 'L':
-            shift_al = (8 * (M // 2)) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
+            shift_al = (8 * OP_NUM) + skip_ij + 1 # a, b, c, d, e, f, g, h, i, j k1 (l is even)
             l = a + shift_al
             return (int)(l)
         
         case 'M':
-            shift_am = (8 * (M // 2)) + skip_ij + (2 * (M // 2)) # a, b, c, d, e, f, g, h, i, j, k, l (m is odd)
+            shift_am = (8 * OP_NUM) + skip_ij + (2 * OP_NUM) # a, b, c, d, e, f, g, h, i, j, k, l (m is odd)
             m = a + shift_am
             return (int)(m)
         
         case 'N':
-            shift_an = ((8 * (M // 2)) + skip_ij + (2 * (M // 2))) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
+            shift_an = ((8 * OP_NUM) + skip_ij + (2 * OP_NUM)) + 1 # a, b, c, d, e, f, g, h, i, j, k, l, m1 (n is even)
             n = a + shift_an
             return (int)(n)
         
