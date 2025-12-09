@@ -9,5 +9,6 @@ def rem() -> Instruction:
     qc.cz(0,1)
     
     instruction = qc.to_instruction(label=r"Rem$_{R\to T}$")
+    #instruction = qc.to_instruction(label="Rem")
     
     return instruction

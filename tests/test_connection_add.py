@@ -7,9 +7,14 @@ def test_connection_add() -> None:
     
     # Connection:Add circuit
     qc = connection_add_circuit()
+    #qc_draw = qc.decompose(reps=10)
 
     # Plotting circuit
-    qc.draw("mpl", initial_state=True)
+    fig = qc.draw("mpl", initial_state=True)
+    #fig = qc_draw.draw("mpl", initial_state=True)
+    ax = fig.gca()
+    ax.set_title(r"Add$^{A,B}_{C\to D}$", fontsize=16)
+    fig.savefig("connection_add_qiskit.png", dpi=300, bbox_inches="tight")
     plt.title(r"Add$^{A,B}_{C\to D}$", fontsize=16)
     plt.show()
 
@@ -21,11 +26,15 @@ def test_connection_add() -> None:
     sv_fin = result.data()["fin"]
 
     # Plotting initial statevector
-    sv_init.draw("city")
+    fig = sv_init.draw("city")
+    fig.suptitle("Before applying the Connection:Add circuit", fontsize=16)
+    fig.savefig("connection_add_test_before_qiskit.png", dpi=300, bbox_inches="tight")
     plt.suptitle("Before applying the Connection:Add circuit", fontsize=16)
     plt.show()
 
     # Plotting final statevector
-    sv_fin.draw("city")
+    fig = sv_fin.draw("city")
+    fig.suptitle("After applying the Connection:Add circuit", fontsize=16)
+    fig.savefig("connection_add_test_after_qiskit.png", dpi=300, bbox_inches="tight")
     plt.suptitle("After applying the Connection:Add circuit", fontsize=16)
     plt.show()

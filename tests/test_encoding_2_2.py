@@ -50,12 +50,16 @@ def test_encoding_2_2() -> None:
     dm_fin_be = trace_out(16, sv_8, [1,4])
 
     # Plotting final density matrix (all qubits traced out except A, F)
-    dm_fin_af.draw("city")
+    fig = dm_fin_af.draw("city")
+    fig.suptitle("After applying the Encoding circuit this happens to A and F qubits (proof by checking density matrix)", fontsize=16)
+    fig.savefig("encoding_2_2_test_after_af.png", dpi=300, bbox_inches="tight")
     plt.suptitle("After applying the Encoding circuit this happens to A and F qubits (proof by checking density matrix)", fontsize=16)
     plt.show()
 
     # Plotting final density matrix (all qubits traced out except B, E)
-    dm_fin_be.draw("city")
+    fig = dm_fin_be.draw("city")
+    fig.suptitle("After applying the Encoding circuit this happens to B and E qubits (proof by checking density matrix)", fontsize=16)
+    fig.savefig("encoding_2_2_test_after_be.png", dpi=300, bbox_inches="tight")
     plt.suptitle("After applying the Encoding circuit this happens to B and E qubits (proof by checking density matrix)", fontsize=16)
     plt.show()
 

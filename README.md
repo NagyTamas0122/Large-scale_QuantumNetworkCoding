@@ -1,4 +1,4 @@
-# Quantum Network Coding
+# (Large-scale) Quantum Network Coding
 
 This is the repository for the simulation of Quantum Network Coding in Python Qiskit.
 

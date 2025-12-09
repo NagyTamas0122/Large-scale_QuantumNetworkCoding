@@ -19,7 +19,7 @@ def main() -> int:
     #test_encoding()
     #test_encoding_2_2()
     #test_encoding_2_4()
-    test_general_encoding(7, 12)
+    test_general_encoding(3, 6)
 
     return 0
 

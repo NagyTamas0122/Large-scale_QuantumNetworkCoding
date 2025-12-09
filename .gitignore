@@ -19,3 +19,6 @@ __pycache__/
 # macOS / Linux / Windows hidden files
 .DS_Store
 Thumbs.db
+
+# Generated images
+*.png
