@@ -17,7 +17,7 @@ identifiers:
     value: 10.1103/PhysRevA.86.032331
   - type: doi
     value: 10.1109/ACCESS.2017.2738781
-repository-code: 'https://github.com/NagyTamas0122/QuantumNetworkCoding.git'
+repository-code: 'https://github.com/NagyTamas0122/Large-scale_QuantumNetworkCoding.git'
 abstract: >-
   QNC - like its classical counterpart (Linear Network
   Coding) - gives answer to a network's scaling problem. It
@@ -31,4 +31,5 @@ keywords:
   - quantum network coding
   - quantum communication
   - quantum repeater network
+  - large scale quantum network coding
 license: Apache-2.0
